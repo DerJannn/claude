@@ -3,6 +3,7 @@ import { downloadBackup, restoreBackup } from '../../db/backup';
 import { setTheme, useTheme } from '../../lib/theme';
 import type { ThemeSetting } from '../../db/types';
 import { IconBack } from '../../components/Icons';
+import { SyncSection } from './SyncSection';
 
 export function SettingsPage() {
   const theme = useTheme();
@@ -40,11 +41,13 @@ export function SettingsPage() {
         </div>
       </section>
 
+      <SyncSection />
+
       <section className="section">
         <h2 className="section-title">Backup</h2>
         <div className="card stack">
-          <p className="small muted">Deine Daten liegen nur auf diesem Gerät. Sichere sie regelmäßig als Datei,
-            z. B. über „In Dateien sichern“ in iCloud Drive.</p>
+          <p className="small muted">Zusätzliche Sicherung als Datei, z. B. über „In Dateien sichern“ in iCloud Drive.
+            Ohne Sync ist das die einzige Kopie deiner Daten.</p>
           <button className="btn primary" onClick={() => downloadBackup()}>Backup exportieren</button>
           <button className="btn" onClick={() => fileInput.current?.click()}>Backup importieren …</button>
           <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={onImport} />
@@ -54,7 +57,7 @@ export function SettingsPage() {
 
       <section className="section">
         <h2 className="section-title">Info</h2>
-        <div className="card small muted">Uni-App · Version {__APP_VERSION__}<br />Läuft offline · keine Daten verlassen dein Gerät.</div>
+        <div className="card small muted">Uni-App · Version {__APP_VERSION__}<br />Läuft offline · Daten verlassen dein Gerät nur mit aktivem Sync (dein Firebase-Projekt).</div>
       </section>
     </>
   );

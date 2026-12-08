@@ -14,6 +14,8 @@ ohne App Store, offline nutzbar, alle Daten bleiben auf dem Gerät.
 | Aufgaben: Typen, Priorität, Checkliste, Filter, rot/gelb-Markierung | ✅ |
 | Links: editierbar, eingebettet oder in Safari | ✅ |
 | Backup (JSON-Export/-Import), Hell/Dunkel | ✅ (Zahnrad auf der Startseite) |
+| Sync zwischen iPhone und PC (Firebase) | ✅ nach Einrichtung, siehe unten |
+| Datum/Uhrzeit eintippen (`14.12.`, `1430` …) | ✅ |
 | Stundenplan inkl. ICS-Import | Schritt 2 |
 | Module & Noten, Was-wäre-wenn | Schritt 3 |
 | Klausuren & Lernplan | Schritt 4 |
@@ -61,15 +63,59 @@ Einmalige Einrichtung im Repository auf github.com:
 Den Fortschritt siehst du unter dem Reiter **Actions**. Nach ca. 1–2 Minuten ist
 die neue Version unter `https://<benutzername>.github.io/<repo-name>/` online.
 
+
+## Synchronisierung (iPhone ↔ PC) mit Firebase
+
+Ohne Einrichtung bleiben alle Daten nur auf dem jeweiligen Gerät. Mit einem
+kostenlosen Firebase-Projekt (Google) haben alle Geräte denselben Stand:
+Änderungen erscheinen nach wenigen Sekunden auf den anderen Geräten. Offline
+gemachte Änderungen werden abgeglichen, sobald wieder Netz da ist.
+
+### Einmalige Einrichtung (ca. 5 Minuten)
+
+1. **Projekt anlegen:** https://console.firebase.google.com → „Projekt erstellen“ →
+   Name z. B. `uni-app` → Google Analytics **aus** → Erstellen.
+2. **Datenbank:** Links „Build“ → **Firestore Database** → „Datenbank erstellen“ →
+   Standort **`europe-west3 (Frankfurt)`** → „Im Produktionsmodus starten“.
+3. **Regeln:** In Firestore den Reiter **Regeln** öffnen, alles ersetzen durch den
+   Inhalt der Datei [`firestore.rules`](firestore.rules) → „Veröffentlichen“.
+   (Damit kann jeder nur seine eigenen Daten lesen/schreiben.)
+4. **Login einschalten:** „Build“ → **Authentication** → „Jetzt starten“ →
+   Anbieter **E-Mail/Passwort** → aktivieren → Speichern.
+5. **Dein Konto:** Authentication → Reiter **Users** → „Nutzer hinzufügen“ →
+   deine E-Mail + ein Passwort.
+6. **Fremde Registrierung verhindern (empfohlen):** Authentication → **Einstellungen**
+   → „Nutzeraktionen“ → Haken bei „Erstellen (Registrierung) aktivieren“ entfernen.
+7. **Domain erlauben:** Authentication → Einstellungen → **Autorisierte Domains** →
+   „Domain hinzufügen“ → `derjannn.github.io`.
+8. **App registrieren:** Zahnrad oben links → Projekteinstellungen → unten
+   „Meine Apps“ → Web-Symbol `</>` → Name `uni-app` → (kein Hosting) → Registrieren.
+   Es erscheint ein Block `const firebaseConfig = { apiKey: …, … }`.
+9. Diesen Block in [`src/firebase-config.ts`](src/firebase-config.ts) statt `null`
+   eintragen und auf `main` pushen. (Die Werte sind nicht geheim – geschützt wird
+   über Login und die Regeln aus Schritt 3.)
+
+### Benutzen
+
+Auf jedem Gerät: Start → Zahnrad → **Synchronisierung** → mit E-Mail/Passwort
+anmelden. Beim ersten Anmelden werden die Daten des Geräts mit dem Online-Stand
+zusammengeführt (nichts geht verloren; die Standard-Links werden nicht doppelt
+angelegt).
+
+- **Konflikte:** Wird dieselbe Aufgabe auf zwei Geräten geändert, gewinnt die zuletzt gespeicherte Änderung.
+- **Abmelden:** Die Daten bleiben auf dem Gerät, werden aber nicht mehr abgeglichen.
+- **Kosten:** Der kostenlose „Spark“-Tarif reicht bei Weitem (50.000 Lesezugriffe/Tag).
+
 ## Backup
 
-Die Daten liegen in der Browser-Datenbank (IndexedDB) **nur auf diesem Gerät**.
-Löschst du die App vom Home-Bildschirm, sind sie weg. Darum regelmäßig sichern:
+Ohne Sync liegen die Daten in der Browser-Datenbank (IndexedDB) **nur auf diesem Gerät**.
+Löschst du die App vom Home-Bildschirm, sind sie weg. Darum regelmäßig sichern
+(mit Sync ist das eine zusätzliche Absicherung):
 
 - **Exportieren:** Start → Zahnrad → „Backup exportieren“ → „In Dateien sichern“
   (z. B. iCloud Drive). Es entsteht eine Datei `uni-app-backup-JJJJ-MM-TT.json`.
 - **Importieren:** Start → Zahnrad → „Backup importieren …“ → Datei wählen.
-  ⚠️ Ersetzt alle aktuellen Daten in der App.
+  ⚠️ Ersetzt alle aktuellen Daten in der App – bei aktivem Sync auch auf allen Geräten.
 
 ## Links & Einbetten
 
@@ -85,7 +131,10 @@ eingebettete Ansicht immer „In Safari öffnen“ und „Immer extern“ an.
 src/
 ├─ App.tsx              Seitenwahl je nach Adresse (#/aufgaben usw.)
 ├─ main.tsx             Startpunkt, Service Worker
+├─ firebase-config.ts   Zugangsdaten des Firebase-Projekts (für Sync)
 ├─ db/                  Datenbank (Dexie/IndexedDB), Typen, Standard-Links, Backup
+│  └─ repo.ts           EINZIGE Stelle, die Daten ändert (lokal + Sync)
+├─ sync/                Firebase-Sync: Login, Hochladen, Empfangen
 ├─ lib/                 Datum, IDs, Router, Hell/Dunkel
 ├─ components/          Tab-Leiste, Icons, Eingabefenster
 ├─ features/
@@ -96,4 +145,4 @@ src/
 └─ styles/global.css    Farben, Dark Mode, Layout
 ```
 
-Stack: Vite, React, TypeScript, Dexie, vite-plugin-pwa.
+Stack: Vite, React, TypeScript, Dexie, vite-plugin-pwa, Firebase (Firestore + Auth).

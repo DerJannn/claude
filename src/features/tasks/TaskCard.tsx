@@ -1,4 +1,4 @@
-import { db } from '../../db/db';
+import { patchItem } from '../../db/repo';
 import type { Task } from '../../db/types';
 import { formatDate, relativeDue } from '../../lib/dates';
 import { urgency } from './taskUtils';
@@ -10,7 +10,7 @@ export function TaskCard({ task, onOpen }: { task: Task; onOpen: () => void }) {
 
   const toggleDone = (e: React.MouseEvent) => {
     e.stopPropagation(); // nicht gleichzeitig den Editor öffnen
-    db.tasks.update(task.id, { done: !task.done });
+    patchItem('tasks', task.id, { done: !task.done });
   };
 
   return (

@@ -232,3 +232,12 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 .dt-quick { margin-top: 8px; }
 .chip.small { min-height: 34px; padding: 0 12px; font-size: 14px; }
 input.invalid { border-color: var(--red); }
+
+/* ===== Sync ===== */
+.sync-synced { color: var(--green); }
+.sync-syncing { color: var(--accent); }
+.sync-offline { color: var(--muted); }
+.header-actions { display: flex; align-items: center; gap: 4px; }
+.sync-badge { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 12px; background: var(--surface-2); color: var(--muted); }
+.sync-badge.error { background: var(--red-soft); color: var(--red); }
+.linklike:disabled { opacity: .5; }

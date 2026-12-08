@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { db } from '../../db/db';
+import { deleteItem, saveItem } from '../../db/repo';
 import { TASK_TYPES, type Priority, type Subtask, type Task, type TaskType } from '../../db/types';
 import { newId } from '../../lib/id';
 import { Sheet } from '../../components/Sheet';
@@ -39,13 +39,13 @@ export function TaskEditor({ task, isNew, modules, onClose }: {
     if (!t.title.trim()) return;
     // Noch nicht hinzugefügte Teilaufgabe im Eingabefeld nicht verlieren.
     const pending = newSub.trim() ? [{ id: newId(), text: newSub.trim(), done: false }] : [];
-    await db.tasks.put({ ...t, title: t.title.trim(), module: t.module.trim(), subtasks: [...t.subtasks, ...pending] });
+    await saveItem('tasks', { ...t, title: t.title.trim(), module: t.module.trim(), subtasks: [...t.subtasks, ...pending] });
     onClose();
   };
 
   const remove = async () => {
     if (confirm(`„${t.title || 'Aufgabe'}“ wirklich löschen?`)) {
-      await db.tasks.delete(t.id);
+      await deleteItem('tasks', t.id);
       onClose();
     }
   };

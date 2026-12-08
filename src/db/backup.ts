@@ -1,4 +1,5 @@
 import { db } from './db';
+import { replaceAll } from './repo';
 import type { Link, Task } from './types';
 
 // Export/Import aller Daten als JSON-Datei (Backup).
@@ -56,12 +57,7 @@ export async function restoreBackup(file: File): Promise<{ tasks: number; links:
   const tasks = Array.isArray(parsed.data.tasks) ? parsed.data.tasks : [];
   const links = Array.isArray(parsed.data.links) ? parsed.data.links : [];
 
-  // Alles in einer Transaktion: entweder komplett oder gar nicht.
-  await db.transaction('rw', db.tasks, db.links, async () => {
-    await db.tasks.clear();
-    await db.links.clear();
-    await db.tasks.bulkAdd(tasks);
-    await db.links.bulkAdd(links);
-  });
+  // Lokal ersetzen (in einer Transaktion) und – falls angemeldet – auch online.
+  await replaceAll(tasks, links);
   return { tasks: tasks.length, links: links.length };
 }

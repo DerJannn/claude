@@ -31,6 +31,8 @@ export interface Task {
   done: boolean;
   subtasks: Subtask[];
   createdAt: number;
+  /** Zeitpunkt der letzten Änderung (ms) – entscheidet beim Sync, welcher Stand neuer ist */
+  updatedAt?: number;
 }
 
 export interface Link {
@@ -43,6 +45,7 @@ export interface Link {
   /** Als große Kachel auf der Startseite anzeigen */
   favorite: boolean;
   order: number;
+  updatedAt?: number;
 }
 
 export type ThemeSetting = 'system' | 'light' | 'dark';

@@ -3,6 +3,7 @@ import { db } from '../../db/db';
 import { daysUntil, formatDate, formatLongToday, relativeDue, todayISO } from '../../lib/dates';
 import { IconSettings } from '../../components/Icons';
 import { PageHeader } from '../../components/PageHeader';
+import { SyncBadge } from '../../components/SyncBadge';
 import { LinkAnchor, hostOf } from '../links/LinkAnchor';
 import { SOON_DAYS, compareTasks, urgency } from '../tasks/taskUtils';
 
@@ -24,7 +25,7 @@ export function Dashboard() {
   return (
     <>
       <PageHeader title="Heute" subtitle={formatLongToday()}
-        action={<a className="icon-btn" href="#/einstellungen" aria-label="Einstellungen"><IconSettings /></a>} />
+        action={<div className="header-actions"><SyncBadge /><a className="icon-btn" href="#/einstellungen" aria-label="Einstellungen"><IconSettings /></a></div>} />
 
       {/* Countdown bis zur nächsten Klausur */}
       {nextExam && examDays !== null && (

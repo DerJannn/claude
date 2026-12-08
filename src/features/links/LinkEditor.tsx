@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { db } from '../../db/db';
+import { deleteItem, saveItem } from '../../db/repo';
 import type { Link } from '../../db/types';
 import { Sheet } from '../../components/Sheet';
 
@@ -18,12 +18,12 @@ export function LinkEditor({ link, isNew, categories, onClose }: {
 
   const save = async () => {
     if (!valid) return;
-    await db.links.put({ ...l, title: l.title.trim(), url: normalizedUrl, category: l.category.trim() || 'Sonstiges' });
+    await saveItem('links', { ...l, title: l.title.trim(), url: normalizedUrl, category: l.category.trim() || 'Sonstiges' });
     onClose();
   };
   const remove = async () => {
     if (confirm(`Link „${l.title}“ löschen?`)) {
-      await db.links.delete(l.id);
+      await deleteItem('links', l.id);
       onClose();
     }
   };

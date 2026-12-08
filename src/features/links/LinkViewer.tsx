@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/db';
+import { patchItem } from '../../db/repo';
 import { IconBack, IconExternal } from '../../components/Icons';
 import { hostOf } from './LinkAnchor';
 
@@ -31,7 +32,7 @@ export function LinkViewer({ id }: { id: string }) {
         <a href={link.url} target="_blank" rel="noopener noreferrer">In Safari öffnen</a>
         <button className="linklike" onClick={() => {
           // Merken, Seite sofort in Safari öffnen und zurück zur Liste.
-          db.links.update(link.id, { embed: false });
+          patchItem('links', link.id, { embed: false });
           window.open(link.url, '_blank', 'noopener');
           location.hash = '/links';
         }}>Immer extern</button>

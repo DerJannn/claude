@@ -5,6 +5,7 @@ import { newId } from '../../lib/id';
 import { Sheet } from '../../components/Sheet';
 import { IconClose, IconPlus } from '../../components/Icons';
 import { PRIORITY_LABEL } from './taskUtils';
+import { DateField, TimeField } from '../../components/DateTimeInputs';
 
 export function emptyTask(): Task {
   return {
@@ -80,15 +81,15 @@ export function TaskEditor({ task, isNew, modules, onClose }: {
         </div>
       </div>
 
-      <div className="row">
-        <label className="field grow">
+      <div className="row top">
+        <div className="field grow">
           <span>Fällig am</span>
-          <input type="date" value={t.due ?? ''} onChange={(e) => set('due', e.target.value || null)} />
-        </label>
-        <label className="field">
+          <DateField value={t.due} onChange={(v) => set('due', v)} />
+        </div>
+        <div className="field time-col">
           <span>Uhrzeit</span>
-          <input type="time" value={t.dueTime ?? ''} onChange={(e) => set('dueTime', e.target.value || null)} />
-        </label>
+          <TimeField value={t.dueTime} onChange={(v) => set('dueTime', v)} />
+        </div>
       </div>
 
       <div className="field">
